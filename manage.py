@@ -75,12 +75,17 @@ def setup():
 def run():
     from waitress import serve
 
+    port = int(os.environ.get("APP_PORT") or dotenv_values(dbtools.ENV).get("APP_PORT") or 5000)
+    # Windows молча пускает на один порт два сервера, поэтому занятость проверяется заранее
+    if not dbtools._port_free(port):
+        print(f"Порт {port} занят. Скорее всего, сайт уже запущен в другом окне: http://127.0.0.1:{port}\n"
+              "Закройте то окно или укажите другой APP_PORT в файле .env")
+        sys.exit(1)
     app = make_app()
     with app.app_context():
         from app.services import purge_expired
 
         purge_expired()
-    port = int(os.environ.get("APP_PORT", "5000"))
     url = f"http://127.0.0.1:{port}"
     print(f"Сайт работает: {url}\nДля остановки нажмите Ctrl+C")
     if "--no-browser" not in sys.argv:
