@@ -1,0 +1,640 @@
+{
+ "info": {
+  "name": "Тихий дом",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "const d = new Date(Date.now() + 27 * 3600 * 1000);",
+     "pm.collectionVariables.set('tomorrow', d.toISOString().slice(0, 10));"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://127.0.0.1:5000"
+  },
+  {
+   "key": "email",
+   "value": "client@dez.example"
+  },
+  {
+   "key": "password",
+   "value": ""
+  },
+  {
+   "key": "csrf",
+   "value": ""
+  },
+  {
+   "key": "pest",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Каталог вредителей",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/pests"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Каталог вредителей', () => pm.response.to.have.status(200));",
+       "pm.test('есть «Тараканы»', () => pm.expect(pm.response.text()).to.include('Тараканы'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Форма анонимного вызова",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/call"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Форма анонимного вызова', () => pm.response.to.have.status(200));",
+       "const p = pm.response.text().match(/name=\"pests\" value=\"(\\d+)\"/); if (p) pm.collectionVariables.set('pest', p[1]);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Расчёт цены",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/api/estimate",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      },
+      {
+       "key": "pests",
+       "value": "{{pest}}",
+       "type": "text"
+      },
+      {
+       "key": "object_type",
+       "value": "cafe",
+       "type": "text"
+      },
+      {
+       "key": "area",
+       "value": "120",
+       "type": "text"
+      },
+      {
+       "key": "slot",
+       "value": "night",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Расчёт цены', () => pm.response.to.have.status(200));",
+       "pm.test('есть итог', () => pm.expect(pm.response.json().total).to.be.above(0));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Анонимный вызов",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/call",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      },
+      {
+       "key": "pests",
+       "value": "{{pest}}",
+       "type": "text"
+      },
+      {
+       "key": "object_type",
+       "value": "cafe",
+       "type": "text"
+      },
+      {
+       "key": "district",
+       "value": "Центральный",
+       "type": "text"
+      },
+      {
+       "key": "area",
+       "value": "120",
+       "type": "text"
+      },
+      {
+       "key": "street",
+       "value": "ул. Тихая",
+       "type": "text"
+      },
+      {
+       "key": "house",
+       "value": "7",
+       "type": "text"
+      },
+      {
+       "key": "flat",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "contact",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "details",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "comment",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "visit_date",
+       "value": "{{tomorrow}}",
+       "type": "text"
+      },
+      {
+       "key": "slot",
+       "value": "night",
+       "type": "text"
+      },
+      {
+       "key": "discreet",
+       "value": "y",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Анонимный вызов', () => pm.response.to.have.status(200));",
+       "pm.test('есть «Сохраните номер и код»', () => pm.expect(pm.response.text()).to.include('Сохраните номер и код'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Заявка с прошедшей датой отклонена",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/call",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      },
+      {
+       "key": "pests",
+       "value": "{{pest}}",
+       "type": "text"
+      },
+      {
+       "key": "object_type",
+       "value": "cafe",
+       "type": "text"
+      },
+      {
+       "key": "district",
+       "value": "Центральный",
+       "type": "text"
+      },
+      {
+       "key": "area",
+       "value": "120",
+       "type": "text"
+      },
+      {
+       "key": "street",
+       "value": "ул. Тихая",
+       "type": "text"
+      },
+      {
+       "key": "house",
+       "value": "7",
+       "type": "text"
+      },
+      {
+       "key": "flat",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "contact",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "details",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "comment",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "visit_date",
+       "value": "2020-01-01",
+       "type": "text"
+      },
+      {
+       "key": "slot",
+       "value": "night",
+       "type": "text"
+      },
+      {
+       "key": "discreet",
+       "value": "y",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Заявка с прошедшей датой отклонена', () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "POST без CSRF-токена отклонён",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/call",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "pests",
+       "value": "{{pest}}",
+       "type": "text"
+      },
+      {
+       "key": "object_type",
+       "value": "cafe",
+       "type": "text"
+      },
+      {
+       "key": "district",
+       "value": "Центральный",
+       "type": "text"
+      },
+      {
+       "key": "area",
+       "value": "120",
+       "type": "text"
+      },
+      {
+       "key": "street",
+       "value": "ул. Тихая",
+       "type": "text"
+      },
+      {
+       "key": "house",
+       "value": "7",
+       "type": "text"
+      },
+      {
+       "key": "flat",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "contact",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "details",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "comment",
+       "value": "",
+       "type": "text"
+      },
+      {
+       "key": "visit_date",
+       "value": "{{tomorrow}}",
+       "type": "text"
+      },
+      {
+       "key": "slot",
+       "value": "night",
+       "type": "text"
+      },
+      {
+       "key": "discreet",
+       "value": "y",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('POST без CSRF-токена отклонён', () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Неверный код заявки",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/track",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      },
+      {
+       "key": "number",
+       "value": "DS-AAAAAAAA",
+       "type": "text"
+      },
+      {
+       "key": "code",
+       "value": "AAAA-BBBB-CCCC",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Неверный код заявки', () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "SQL-инъекция во входе",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/login",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      },
+      {
+       "key": "email",
+       "value": "' OR '1'='1",
+       "type": "text"
+      },
+      {
+       "key": "password",
+       "value": "x",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('SQL-инъекция во входе', () => pm.response.to.have.status(401));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Вход клиента",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/login",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      },
+      {
+       "key": "email",
+       "value": "{{email}}",
+       "type": "text"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Вход клиента', () => pm.response.to.have.status(200));",
+       "pm.test('есть «Мои заявки»', () => pm.expect(pm.response.text()).to.include('Мои заявки'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Клиенту закрыта админка",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/admin"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Клиенту закрыта админка', () => pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Клиенту закрыт раздел специалиста",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/staff"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Клиенту закрыт раздел специалиста', () => pm.response.to.have.status(403));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Чужая заявка не раскрывается",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": "{{base}}/orders/00000000-0000-0000-0000-000000000000"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Чужая заявка не раскрывается', () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Выход",
+   "request": {
+    "method": "POST",
+    "header": [],
+    "url": "{{base}}/logout",
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "csrf_token",
+       "value": "{{csrf}}",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "const m = pm.response.text().match(/name=\"csrf-token\" content=\"([^\"]+)\"/);",
+       "if (m) pm.collectionVariables.set('csrf', m[1]);",
+       "pm.test('Выход', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
