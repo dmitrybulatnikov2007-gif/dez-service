@@ -1,0 +1,10 @@
+# Секреты и локальные данные в репозиторий не попадают
+.env
+.env.admin
+demo_accounts.txt
+var/
+export/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
