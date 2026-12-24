@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Выезд по гарантии{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('orders.view', uid=order.uid) }}">К заявке {{ order.number }}</a></p>
+<h1>Выезд по гарантии</h1>
+<p class="lead">Повторная обработка бесплатна. Введите тот же адрес, что и в первый раз: мы его не храним, а сверяем с отпечатком.</p>
+{% if lines %}
+<form method="post" class="narrow" novalidate>
+  {{ ui.csrf() }}
+  <fieldset>
+    <legend>Кто вернулся</legend>
+    <div class="pick">{% for l in lines %}
+      <label class="pick-item"><input type="checkbox" name="pests" value="{{ l.pest.id }}"{{ ' checked' if l.pest.id in (form.pests.data or []) or lines|length == 1 }}>
+        <span class="tag">{{ l.pest.code }}</span><span>{{ l.pest.name }}</span></label>
+    {% endfor %}</div>
+    {% for e in form.pests.errors %}<p class="error">{{ e }}</p>{% endfor %}
+  </fieldset>
+  {% include '_visit_fields.html' %}
+  <button class="btn">Вызвать по гарантии</button>
+</form>
+{% else %}<p class="empty">Срок гарантии по этому талону закончился.</p>{% endif %}
+{% endblock %}

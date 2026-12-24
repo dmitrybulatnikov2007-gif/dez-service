@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Заявка {{ order.number }}{% endblock %}
+{% block content %}
+{% if code %}
+<section class="secret" role="status">
+  <h2>Сохраните номер и код</h2>
+  <p>Код показывается один раз. Восстановить его нельзя: мы не знаем, кто вы.</p>
+  <dl><dt>Номер</dt><dd>{{ order.number }}</dd><dt>Код</dt><dd>{{ code }}</dd></dl>
+  <button class="btn btn-small" type="button" data-copy="Номер {{ order.number }}, код {{ code }}">Скопировать</button>
+</section>
+{% endif %}
+
+<div class="title-row"><h1>Заявка {{ order.number }}</h1>{{ ui.status(order) }}</div>
+
+<div class="split">
+  <div>
+    <section class="panel">
+      {{ ui.order_facts(order) }}
+    </section>
+
+    <section class="panel sealed">
+      <h2>Адрес</h2>
+      {% if revealed %}
+        {{ ui.address_block(revealed) }}
+      {% elif order.has_address %}
+        <p>{{ ui.redacted() }}</p>
+        <p class="hint">Скрыт и на вашем экране, чтобы его не увидели через плечо.</p>
+        {{ ui.action(url_for('orders.show_address', uid=order.uid), 'Показать на минуту', 'btn btn-ghost btn-small') }}
+      {% else %}
+        <p>Стёрт {{ order.address_purged_at|dt('%d.%m.%Y') }}. Восстановить его не может никто.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Кто открывал адрес</h2>
+      {% if order.accesses %}
+      <table>
+        <thead><tr><th>Когда</th><th>Кто</th><th>Зачем</th></tr></thead>
+        <tbody>{% for a in order.accesses %}
+          <tr><td>{{ a.created_at|dt }}</td><td>Специалист #{{ a.user_id }}</td><td>{{ a.reason_name }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+      {% else %}<p class="muted">Пока никто.</p>{% endif %}
+    </section>
+  </div>
+
+  <aside>
+    {% if order.warranty %}
+    <section class="panel">
+      <h2>Гарантийный талон</h2>
+      <p>{{ order.warranty.number }}, действует до {{ order.warranty.valid_until|day }}.</p>
+      <p><a class="btn btn-block" href="{{ url_for('orders.warranty', uid=order.uid) }}">Открыть талон</a></p>
+      {% if order.warranty.valid_until >= domain.local_today() %}
+      <p><a class="btn btn-ghost btn-block" href="{{ url_for('orders.claim', uid=order.uid) }}">Вредители вернулись</a></p>
+      {% endif %}
+    </section>
+    {% elif order.warranty_source_id %}
+    <section class="panel"><h2>Гарантия</h2><p>Выезд по гарантийному талону {{ order.warranty_source.number }}.</p></section>
+    {% elif order.status not in ('done', 'cancelled') %}
+    <section class="panel"><h2>Гарантия</h2><p>Талон появится здесь, когда специалист закончит работу.</p></section>
+    {% endif %}
+
+    {% if order.status in ('new', 'assigned') %}
+    <section class="panel"><h2>Планы изменились</h2>
+      {{ ui.action(url_for('orders.cancel', uid=order.uid), 'Отменить заявку', 'btn btn-danger btn-block', 'Отменить заявку и стереть адрес?') }}
+    </section>
+    {% elif order.status == 'done' and order.has_address %}
+    <section class="panel"><h2>Стереть адрес</h2>
+      <p>Сами сотрём через {{ retention }} дней после работы. Можно и сейчас: гарантия сохранится.</p>
+      {{ ui.action(url_for('orders.erase', uid=order.uid), 'Стереть сейчас', 'btn btn-danger btn-block', 'Стереть адрес, контакт и комментарий? Восстановить их нельзя.') }}
+    </section>
+    {% endif %}
+
+    {% if guest %}
+    <section class="panel"><h2>Чужой компьютер?</h2>
+      {{ ui.action(url_for('orders.track_close'), 'Закрыть заявку здесь', 'btn btn-ghost btn-block') }}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Тихий дом: служба дезинфекции{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Вредителей уничтожим. Адрес забудем.</h1>
+    <p class="lead">Вызов без имени и аккаунта. Приедем на машине без логотипа, для кафе и гостиниц работаем ночью. Адрес увидит только специалист, который едет к вам.</p>
+    <p class="actions">
+      <a class="btn" href="{{ url_for('orders.anonymous_call') }}">Вызвать анонимно</a>
+      <a class="btn btn-ghost" href="{{ url_for('orders.client_call') }}">Вызвать через аккаунт</a>
+    </p>
+  </div>
+
+  <div class="slip" aria-label="Кто что видит в заявке">
+    <input type="radio" name="viewer" id="v-you" checked><input type="radio" name="viewer" id="v-master"><input type="radio" name="viewer" id="v-admin">
+    <p class="slip-title">Одна заявка глазами:</p>
+    <div class="slip-tabs"><label for="v-you">вас</label><label for="v-master">специалиста</label><label for="v-admin">администратора</label></div>
+    <dl class="facts">
+      <dt>Объект</dt><dd>Кафе, 120 м²</dd>
+      <dt>Район</dt><dd>Центральный</dd>
+      <dt>Вредители</dt><dd>Тараканы</dd>
+      <dt>Адрес</dt><dd><span class="slip-open">ул. Тихая, д. 7</span><span class="slip-closed">{{ ui.redacted() }}</span></dd>
+      <dt>Контакт</dt><dd><span class="slip-open">+7 900 000-00-00</span><span class="slip-closed">{{ ui.redacted('Контакт скрыт') }}</span></dd>
+    </dl>
+    <p class="slip-note note-you">Вы видите всё, включая список тех, кто открывал адрес.</p>
+    <p class="slip-note note-master">Назначенный специалист открывает адрес за сутки до визита. Каждый просмотр записывается.</p>
+    <p class="slip-note note-admin">Администратору адрес не показывается никогда.</p>
+  </div>
+</section>
+
+<section>
+  <h2>От кого избавляем</h2>
+  <div class="cards">
+    {% for p in pests[:6] %}{% include '_pest_card.html' %}{% endfor %}
+  </div>
+  <p><a href="{{ url_for('public.pests') }}">Весь каталог с ценами</a></p>
+</section>
+
+<section class="life">
+  <h2>Что происходит с адресом</h2>
+  <ol>
+    <li><h3>Шифруется</h3><p>Адрес, контакт и комментарий попадают в базу уже зашифрованными. Копия базы без ключа бесполезна.</p></li>
+    <li><h3>Открывается одному</h3><p>За сутки до визита, только назначенному специалисту и только с указанием причины. Вы видите каждое обращение.</p></li>
+    <li><h3>Стирается</h3><p>Через {{ retention }} дней после работы или сразу по вашей кнопке. Гарантия при этом сохраняется.</p></li>
+  </ol>
+</section>
+{% endblock %}

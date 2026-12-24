@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Карточка вредителя{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.pests') }}">К каталогу</a></p>
+<h1>{{ 'Изменить карточку' if pest_id else 'Новая карточка' }}</h1>
+<form method="post" class="panel narrow" novalidate>
+  {{ ui.csrf() }}
+  <div class="grid">
+    {{ ui.field(form.name) }}{{ ui.field(form.code) }}{{ ui.field(form.category) }}{{ ui.field(form.hazard) }}
+    {{ ui.field(form.base_price) }}{{ ui.field(form.warranty_months) }}
+    {{ ui.field(form.description, '', true, rows=3) }}{{ ui.field(form.method, '', true, rows=3) }}{{ ui.field(form.preparation, '', true, rows=3) }}
+    {{ ui.field(form.is_active, 'Скрытый вредитель остаётся в старых заявках и талонах.', true) }}
+  </div>
+  <button class="btn">Сохранить</button>
+</form>
+{% endblock %}

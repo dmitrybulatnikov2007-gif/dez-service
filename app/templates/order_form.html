@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Анонимный вызов' if anonymous else 'Новая заявка' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Анонимный вызов' if anonymous else 'Новая заявка' }}</h1>
+{% if anonymous %}
+<p class="lead">Имя и аккаунт не нужны, IP-адрес в журнал не пишем. После отправки вы получите номер и секретный код, чтобы следить за заявкой.</p>
+{% else %}
+<p class="lead">Заявка сохранится в вашем кабинете. Не хотите оставлять след в аккаунте? <a href="{{ url_for('orders.anonymous_call') }}">Вызовите анонимно</a>.</p>
+{% endif %}
+<form method="post" class="split" data-estimate="{{ url_for('public.estimate') }}" novalidate>
+  <div>
+    {{ ui.csrf() }}
+    <fieldset>
+      <legend>Кого уничтожаем</legend>
+      <div class="pick">
+        {% set preset = request.args.get('pest', type=int) %}
+        {% for p in pests %}
+        <label class="pick-item">
+          <input type="checkbox" name="pests" value="{{ p.id }}"{{ ' checked' if p.id in (form.pests.data or []) or p.id == preset }}>
+          <span class="tag">{{ p.code }}</span><span>{{ p.name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% for e in form.pests.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Объект</legend>
+      <div class="grid">
+        {{ ui.field(form.object_type) }}
+        {{ ui.field(form.area, min=5, max=5000) }}
+        {{ ui.field(form.district, 'Район видят все специалисты, улицу и дом нет.') }}
+      </div>
+    </fieldset>
+    {% include '_visit_fields.html' %}
+  </div>
+  <aside class="panel sticky">
+    <h2>Расчёт</h2>
+    <div data-estimate-out aria-live="polite"><p class="muted">Выберите вредителей, и здесь появится цена.</p></div>
+    <button class="btn btn-block">{{ 'Вызвать анонимно' if anonymous else 'Отправить заявку' }}</button>
+    <p class="hint">Оплата специалисту после работы. До начала обработки заявку можно отменить, адрес при этом сразу стирается.</p>
+  </aside>
+</form>
+{% endblock %}

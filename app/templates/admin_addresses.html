@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Доступ к адресам{% endblock %}
+{% block content %}
+<h1>Доступ к адресам</h1>
+<p class="lead">Кто, когда и зачем открывал адрес. Сами адреса здесь не показываются, записи нельзя изменить или удалить.</p>
+{% if logs.items %}
+<div class="table-box"><table>
+  <thead><tr><th>Время</th><th>Заявка</th><th>Специалист</th><th>Причина</th></tr></thead>
+  <tbody>{% for a in logs.items %}<tr><td>{{ a.created_at|dt }}</td><td>{{ a.order.number }}</td><td>#{{ a.user_id }}</td><td>{{ a.reason_name }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{{ ui.pager(logs, 'admin.address_log') }}
+{% else %}<p class="empty">Адреса ещё никто не открывал.</p>{% endif %}
+{% endblock %}

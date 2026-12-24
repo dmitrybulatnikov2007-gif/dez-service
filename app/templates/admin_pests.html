@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Каталог{% endblock %}
+{% block content %}
+<div class="title-row"><h1>Каталог</h1><a class="btn" href="{{ url_for('admin.edit_pest') }}">Добавить вредителя</a></div>
+<div class="table-box"><table>
+  <thead><tr><th>Код</th><th>Название</th><th>Группа</th><th>Опасность</th><th>Базовая цена</th><th>Гарантия</th><th>В каталоге</th></tr></thead>
+  <tbody>{% for p in pests %}<tr><td><span class="tag">{{ p.code }}</span></td><td><a href="{{ url_for('admin.edit_pest', pest_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.category }}</td>
+    <td>{{ ui.hazard(p.hazard) }}</td><td>{{ p.base_price|rub }}</td><td>{{ p.warranty_months ~ ' мес.' if p.warranty_months else '—' }}</td><td>{{ 'Да' if p.is_active else 'Скрыт' }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

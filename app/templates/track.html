@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Найти заявку{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Найти заявку</h1>
+  <p class="lead">Для анонимных вызовов. Заявки, созданные через аккаунт, лежат в <a href="{{ url_for('cabinet.index') }}">кабинете</a>.</p>
+  <form method="post" class="panel" novalidate>
+    {{ ui.csrf() }}
+    {{ ui.field(form.number, placeholder='DS-XXXXXXXX', autocomplete='off') }}
+    {{ ui.field(form.code, placeholder='XXXX-XXXX-XXXX', autocomplete='off') }}
+    <button class="btn">Открыть заявку</button>
+  </form>
+</div>
+{% endblock %}

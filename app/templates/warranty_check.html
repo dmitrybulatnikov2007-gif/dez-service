@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Проверка талона{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Проверка талона</h1>
+  <p class="lead">Покажем срок и подлинность. Адрес, клиент и номер заявки не раскрываются.</p>
+  {% if checked and not card %}
+  <p class="flash flash-error" role="status">Талон с таким номером и кодом не найден.</p>
+  {% elif card and not intact %}
+  <p class="flash flash-error" role="status">Подпись талона {{ card.number }} недействительна: данные изменены.</p>
+  {% elif card %}
+  <section class="panel" role="status">
+    <h2>Талон {{ card.number }} подлинный</h2>
+    <p>Выдан {{ card.issued_on|day }}.</p>
+    <table><thead><tr><th>Вредитель</th><th>Гарантия до</th><th>Состояние</th></tr></thead>
+      <tbody>{% for l in lines if l.months %}<tr><td>{{ l.pest.name }}</td><td>{{ l.until|day }}</td><td>{{ 'Действует' if l.active else 'Истекла' }}</td></tr>{% endfor %}</tbody></table>
+  </section>
+  {% endif %}
+  <form method="post" class="panel" novalidate>
+    {{ ui.csrf() }}
+    {{ ui.field(form.number, placeholder='GT-XXXXXXXX', autocomplete='off') }}
+    {{ ui.field(form.code, 'Напечатан внизу талона.', placeholder='XXXX-XXXX-XXXX', autocomplete='off') }}
+    <button class="btn">Проверить</button>
+  </form>
+</div>
+{% endblock %}

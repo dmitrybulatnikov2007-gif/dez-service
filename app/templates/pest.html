@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ pest.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('public.pests') }}">Все вредители</a></p>
+<div class="split">
+  <article class="prose">
+    <h1><span class="tag">{{ pest.code }}</span> {{ pest.name }}</h1>
+    <p class="lead">{{ pest.description }}</p>
+    <h2>Как обрабатываем</h2><p>{{ pest.method }}</p>
+    <h2>Как подготовить помещение</h2><p>{{ pest.preparation }}</p>
+  </article>
+  <aside class="panel">
+    <dl class="facts">
+      <dt>Цена</dt><dd>от {{ pest.base_price|rub }}</dd>
+      <dt>Гарантия</dt><dd>{{ pest.warranty_months ~ ' мес.' if pest.warranty_months else 'Не выдаётся' }}</dd>
+      <dt>Опасность</dt><dd>{{ ui.hazard(pest.hazard) }}</dd>
+    </dl>
+    <a class="btn btn-block" href="{{ url_for('orders.anonymous_call', pest=pest.id) }}">Вызвать анонимно</a>
+  </aside>
+</div>
+{% endblock %}

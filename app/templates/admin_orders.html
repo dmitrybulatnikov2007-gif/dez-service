@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<h1>Заявки</h1>
+<p class="lead">Адреса, контакты и комментарии в этом разделе не показываются.</p>
+<nav class="tabs" aria-label="Статус">
+  {% for k, name in domain.STATUSES.items() %}<a href="{{ url_for('admin.orders', status=k) }}"{{ ' aria-current=page' if status == k }}>{{ name }}</a>{% endfor %}
+</nav>
+{% if orders.items %}
+<div class="table-box"><table>
+  <thead><tr><th>Номер</th><th>Визит</th><th>Район</th><th>Объект</th><th>Адрес</th><th>Вредители</th><th>Стоимость</th><th>Специалист</th></tr></thead>
+  <tbody>{% for o in orders.items %}
+    <tr><td>{{ o.number }}</td><td>{{ o.visit_date|day }}</td><td>{{ o.district }}</td><td>{{ o.object_name }}</td>
+    <td>{% if o.has_address %}{{ ui.redacted() }}{% else %}<span class="muted">Стёрт</span>{% endif %}</td><td>{{ o.pest_names }}</td><td>{{ o.price|rub }}</td>
+    <td>{% if o.status == 'new' %}
+      <form method="post" action="{{ url_for('admin.assign', uid=o.uid) }}" class="inline">{{ ui.csrf() }}
+        <select name="specialist" aria-label="Специалист для {{ o.number }}">{% for s in specialists %}<option value="{{ s.id }}">#{{ s.id }} {{ s.name }}</option>{% endfor %}</select>
+        <button class="btn btn-small">Назначить</button></form>
+      {% elif o.specialist_id %}#{{ o.specialist_id }}{% else %}—{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{{ ui.pager(orders, 'admin.orders', status=status) }}
+{% else %}<p class="empty">Заявок с этим статусом нет.</p>{% endif %}
+{% endblock %}

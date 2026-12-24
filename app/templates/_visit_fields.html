@@ -1,0 +1,20 @@
+<fieldset class="sealed">
+  <legend>Адрес и связь</legend>
+  <p class="hint">Эта часть шифруется. Её откроет только назначенный специалист.</p>
+  <div class="grid">
+    {{ ui.field(form.street, autocomplete='off') }}
+    {{ ui.field(form.house, autocomplete='off') }}
+    {{ ui.field(form.flat, autocomplete='off') }}
+    {{ ui.field(form.contact, 'Телефон или мессенджер. Можно не указывать: тогда приедем точно в выбранное время.', autocomplete='off') }}
+    {{ ui.field(form.details, 'Вход, этаж, домофон', true, autocomplete='off') }}
+    {{ ui.field(form.comment, 'Название заведения писать не нужно.', true, rows=3) }}
+  </div>
+</fieldset>
+<fieldset>
+  <legend>Визит</legend>
+  <div class="grid">
+    {{ ui.field(form.visit_date, min=domain.local_today() + domain.timedelta(days=1), max=domain.local_today() + domain.timedelta(days=60)) }}
+    {{ ui.field(form.slot) }}
+    {{ ui.field(form.discreet, 'Машина и форма без логотипа, соседям и гостям специалист не представляется.', true) }}
+  </div>
+</fieldset>

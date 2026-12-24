@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Заявка {{ order.number }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('staff.queue', tab='mine') }}">К списку заявок</a></p>
+<div class="title-row"><h1>Заявка {{ order.number }}</h1>{{ ui.status(order) }}</div>
+<div class="split">
+  <div>
+    <section class="panel">{{ ui.order_facts(order) }}</section>
+    <section class="panel sealed">
+      <h2>Адрес и связь</h2>
+      {% if revealed %}
+        {{ ui.address_block(revealed) }}
+      {% else %}
+        <p>{{ ui.redacted() }}</p>
+        {% if blocked %}<p class="hint">{{ blocked }}</p>
+        {% else %}
+        <form method="post" action="{{ url_for('staff.address', uid=order.uid) }}">
+          {{ ui.csrf() }}
+          <div class="field"><label for="reason">Зачем нужен адрес</label>
+            <select id="reason" name="reason">{% for k, v in domain.REVEAL_REASONS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+          <button class="btn">Открыть адрес на минуту</button>
+          <p class="hint">Клиент увидит, кто, когда и зачем открывал адрес.</p>
+        </form>
+        {% endif %}
+      {% endif %}
+    </section>
+  </div>
+  <aside class="panel">
+    <h2>Действия</h2>
+    {% if order.status == 'new' %}
+      {{ ui.action(url_for('staff.step', uid=order.uid, step='take'), 'Взять в работу', 'btn btn-block') }}
+    {% elif order.status == 'assigned' %}
+      {% if order.visit_date <= domain.local_today() %}{{ ui.action(url_for('staff.step', uid=order.uid, step='start'), 'Начать обработку', 'btn btn-block') }}
+      {% else %}<p class="muted">Начать обработку можно {{ order.visit_date|day }}.</p>{% endif %}
+      {{ ui.action(url_for('staff.step', uid=order.uid, step='release'), 'Вернуть в очередь', 'btn btn-ghost btn-block') }}
+    {% elif order.status == 'in_progress' %}
+      {{ ui.action(url_for('staff.step', uid=order.uid, step='complete'), 'Завершить и выдать талон' if not order.warranty_source_id else 'Завершить', 'btn btn-block', 'Завершить заявку? Доступ к адресу сразу закроется.') }}
+    {% else %}
+      <p>Работа выполнена {{ order.completed_at|dt }}.{% if order.warranty %} Выдан талон {{ order.warranty.number }}.{% endif %}</p>
+    {% endif %}
+    <h2>Обработка</h2>
+    {% for i in order.items %}<h3>{{ i.pest.name }}</h3><p>{{ i.pest.method }}</p>{% endfor %}
+  </aside>
+</div>
+{% endblock %}

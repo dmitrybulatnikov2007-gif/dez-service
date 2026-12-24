@@ -1,0 +1,8 @@
+<a class="card pest" href="{{ url_for('public.pest', pest_id=p.id) }}">
+  <span class="tag">{{ p.code }}</span>
+  <span class="pest-body">
+    <b>{{ p.name }}</b>
+    <span class="muted">от {{ p.base_price|rub }}{% if p.warranty_months %}, гарантия {{ p.warranty_months }} мес.{% endif %}</span>
+  </span>
+  {{ ui.hazard(p.hazard) }}
+</a>

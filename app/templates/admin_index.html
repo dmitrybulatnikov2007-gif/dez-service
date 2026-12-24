@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Обзор{% endblock %}
+{% block content %}
+<h1>Обзор</h1>
+<div class="columns">
+  <section class="panel"><h2>Заявки</h2>
+    <dl class="facts"><dt>Всего</dt><dd>{{ stats.total }}</dd>
+      {% for k, name in domain.STATUSES.items() %}<dt>{{ name }}</dt><dd><a href="{{ url_for('admin.orders', status=k) }}">{{ stats.by_status.get(k, 0) }}</a></dd>{% endfor %}
+      <dt>Анонимных</dt><dd>{{ stats.anonymous }}</dd></dl>
+  </section>
+  <section class="panel sealed"><h2>Конфиденциальность</h2>
+    <dl class="facts"><dt>Адресов хранится</dt><dd>{{ stats.addresses }} из {{ stats.total }}</dd>
+      <dt>Тревог за сутки</dt><dd><a href="{{ url_for('admin.audit_log', severity='warning') }}">{{ stats.alerts }}</a></dd></dl>
+    {{ ui.action(url_for('admin.purge'), 'Стереть просроченные адреса', 'btn btn-ghost') }}
+  </section>
+  <section class="panel"><h2>Данные для DataLens</h2>
+    <p>В файлах нет адресов, номеров заявок и людей. Даты округлены до месяца, редкие сочетания обобщены.</p>
+    <p><a class="btn btn-ghost" href="{{ url_for('admin.download', name='orders') }}">Заявки, CSV</a>
+    <a class="btn btn-ghost" href="{{ url_for('admin.download', name='monthly') }}">По месяцам, CSV</a></p>
+  </section>
+</div>
+{% endblock %}

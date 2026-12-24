@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Вход</h1>
+  <form method="post" class="panel" novalidate>
+    {{ ui.csrf() }}
+    {{ ui.field(form.email, type='email', autocomplete='username') }}
+    {{ ui.field(form.password, autocomplete='current-password') }}
+    <button class="btn">Войти</button>
+  </form>
+  <p>Нет аккаунта? <a href="{{ url_for('auth.register') }}">Создать</a> или <a href="{{ url_for('orders.anonymous_call') }}">вызвать анонимно</a>.</p>
+</div>
+{% endblock %}

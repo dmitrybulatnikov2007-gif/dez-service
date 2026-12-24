@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Создать аккаунт{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Создать аккаунт</h1>
+  <p class="lead">Аккаунт хранит историю заявок и талоны. Имя, email и телефон шифруются.</p>
+  <form method="post" class="panel" novalidate>
+    {{ ui.csrf() }}
+    {{ ui.field(form.name, autocomplete='given-name') }}
+    {{ ui.field(form.email, type='email', autocomplete='username') }}
+    {{ ui.field(form.phone, type='tel', autocomplete='tel') }}
+    {{ ui.field(form.password, 'От 10 символов, буквы и цифры.', autocomplete='new-password') }}
+    {{ ui.field(form.confirm, autocomplete='new-password') }}
+    {{ ui.field(form.consent) }}
+    <button class="btn">Создать аккаунт</button>
+  </form>
+  <p>Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+</div>
+{% endblock %}

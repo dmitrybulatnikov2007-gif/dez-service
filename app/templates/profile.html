@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h1>Профиль</h1>
+<div class="columns">
+  <form method="post" action="{{ url_for('cabinet.save_profile') }}" class="panel" novalidate>
+    <h2>Данные</h2>
+    {{ ui.csrf() }}
+    <dl class="facts"><dt>Email</dt><dd>{{ user.email|mask_email }}</dd><dt>Телефон</dt><dd>{{ user.phone|mask_phone }}</dd></dl>
+    {{ ui.field(form.name, autocomplete='given-name') }}
+    {{ ui.field(form.phone, 'Оставьте пустым, чтобы не менять.', type='tel', autocomplete='off') }}
+    <button class="btn">Сохранить</button>
+  </form>
+  <form method="post" action="{{ url_for('cabinet.change_password') }}" class="panel" novalidate>
+    <h2>Пароль</h2>
+    {{ ui.csrf() }}
+    {{ ui.field(password_form.current, autocomplete='current-password') }}
+    {{ ui.field(password_form.password, 'От 10 символов, буквы и цифры.', autocomplete='new-password') }}
+    {{ ui.field(password_form.confirm, autocomplete='new-password') }}
+    <button class="btn">Сменить пароль</button>
+  </form>
+  <section class="panel">
+    <h2>Активные сессии</h2>
+    <table><thead><tr><th>Вход</th><th>Последнее действие</th><th></th></tr></thead>
+    <tbody>{% for s in sessions %}<tr><td>{{ s.created_at|dt }}</td><td>{{ s.last_seen_at|dt }}</td><td>{{ 'Эта сессия' if s.id == g.user_session.id }}</td></tr>{% endfor %}</tbody></table>
+    {% if sessions|length > 1 %}{{ ui.action(url_for('cabinet.revoke_others'), 'Выйти на других устройствах', 'btn btn-ghost') }}{% endif %}
+  </section>
+</div>
+{% endblock %}

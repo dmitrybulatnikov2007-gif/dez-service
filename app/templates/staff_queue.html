@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<h1>Заявки</h1>
+<nav class="tabs" aria-label="Списки заявок">
+  {% for key, name in (('free', 'Свободные'), ('mine', 'Мои'), ('done', 'Выполненные')) %}
+  <a href="{{ url_for('staff.queue', tab=key) }}"{{ ' aria-current=page' if tab == key }}>{{ name }}</a>
+  {% endfor %}
+</nav>
+<form class="filters" method="get"><input type="hidden" name="tab" value="{{ tab }}">
+  <div class="field"><label for="district">Район</label><select id="district" name="district"><option value="">Все</option>
+    {% for x in domain.DISTRICTS %}<option{{ ' selected' if x == district }}>{{ x }}</option>{% endfor %}</select></div>
+  <button class="btn btn-ghost">Показать</button>
+</form>
+{% if orders.items %}
+<div class="table-box"><table>
+  <thead><tr><th>Номер</th><th>Визит</th><th>Район</th><th>Объект</th><th>Вредители</th><th>Клиент</th><th>Статус</th></tr></thead>
+  <tbody>{% for o in orders.items %}
+    <tr><td><a href="{{ url_for('staff.order', uid=o.uid) }}">{{ o.number }}</a></td><td>{{ o.visit_date|day }}<br><small>{{ o.slot_name }}</small></td><td>{{ o.district }}</td>
+    <td>{{ o.object_name }}, {{ o.area }} м²</td><td>{{ o.pest_names }}</td><td>{{ 'Анонимный' if o.is_anonymous else 'С аккаунтом' }}</td><td>{{ ui.status(o) }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{{ ui.pager(orders, 'staff.queue', tab=tab, district=district) }}
+{% else %}<p class="empty">Здесь пусто. {% if tab == 'mine' %}Возьмите заявку из списка свободных.{% endif %}</p>{% endif %}
+{% endblock %}

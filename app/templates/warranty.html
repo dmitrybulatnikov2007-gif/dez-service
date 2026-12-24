@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Гарантийный талон {{ card.number }}{% endblock %}
+{% block content %}
+<p class="noprint"><a href="{{ url_for('orders.view', uid=order.uid) }}">К заявке {{ order.number }}</a></p>
+{% if not intact %}<p class="flash flash-error">Подпись талона недействительна: данные меняли в обход системы.</p>{% endif %}
+<article class="warranty">
+  <header><h1>Гарантийный талон</h1><p class="warranty-no">{{ card.number }}</p></header>
+  <dl class="facts">
+    <dt>Выдан</dt><dd>{{ card.issued_on|day }}</dd>
+    <dt>Действует до</dt><dd>{{ card.valid_until|day }}</dd>
+    <dt>Объект</dt><dd>{{ order.object_name }}, {{ order.area }} м²</dd>
+    <dt>Адрес</dt><dd>{{ ui.redacted('Адрес не указывается') }}<small>На талоне не печатается. Талон привязан к нему криптографическим отпечатком.</small></dd>
+  </dl>
+  <table>
+    <thead><tr><th>Вредитель</th><th>Гарантия до</th><th>Состояние</th></tr></thead>
+    <tbody>{% for l in lines %}
+      <tr><td>{{ l.pest.name }}</td><td>{{ l.until|day if l.months else '—' }}</td>
+      <td>{{ 'Действует' if l.active else ('Истекла' if l.months else 'Не выдаётся') }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <p>Если вредители вернулись до окончания срока, повторный выезд бесплатный. Имя и документы для этого не нужны.</p>
+  <footer><span>Проверочный код</span><b>{{ code }}</b></footer>
+</article>
+<p class="actions noprint">
+  <button class="btn" type="button" data-print>Распечатать</button>
+  <a class="btn btn-ghost" href="{{ url_for('public.warranty_check') }}">Проверить подлинность</a>
+</p>
+{% endblock %}

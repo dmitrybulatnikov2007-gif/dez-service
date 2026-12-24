@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет{% endblock %}
+{% block content %}
+<div class="title-row"><h1>Мои заявки</h1><a class="btn" href="{{ url_for('orders.client_call') }}">Новая заявка</a></div>
+{% if orders.items %}
+<div class="table-box"><table>
+  <thead><tr><th>Номер</th><th>Визит</th><th>Вредители</th><th>Стоимость</th><th>Гарантия до</th><th>Статус</th></tr></thead>
+  <tbody>{% for o in orders.items %}
+    <tr><td><a href="{{ url_for('orders.view', uid=o.uid) }}">{{ o.number }}</a></td><td>{{ o.visit_date|day }}</td><td>{{ o.pest_names }}</td>
+    <td>{{ 'По гарантии' if o.warranty_source_id else o.price|rub }}</td>
+    <td>{% if o.warranty %}<a href="{{ url_for('orders.warranty', uid=o.uid) }}">{{ o.warranty.valid_until|day }}</a>{% else %}—{% endif %}</td>
+    <td>{{ ui.status(o) }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{{ ui.pager(orders, 'cabinet.index') }}
+{% else %}<p class="empty">Заявок пока нет. Анонимные вызовы здесь не появляются: их находят по номеру и коду.</p>{% endif %}
+{% endblock %}

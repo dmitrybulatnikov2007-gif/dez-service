@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Вредители и цены{% endblock %}
+{% block content %}
+<h1>Вредители и цены</h1>
+<form class="filters" method="get">
+  <div class="field"><label for="q">Название</label><input id="q" name="q" value="{{ q }}" maxlength="60"></div>
+  <div class="field"><label for="category">Группа</label>
+    <select id="category" name="category"><option value="">Все</option>
+      {% for c in categories %}<option{{ ' selected' if c == category }}>{{ c }}</option>{% endfor %}</select></div>
+  <button class="btn btn-ghost">Показать</button>
+</form>
+{% if pests %}
+<div class="cards">{% for p in pests %}{% include '_pest_card.html' %}{% endfor %}</div>
+{% else %}
+<p class="empty">По запросу «{{ q }}» никого не нашли. <a href="{{ url_for('public.pests') }}">Показать весь каталог</a></p>
+{% endif %}
+<p class="hint">Цена указана для квартиры до 50 м². Точный расчёт появится в форме вызова. Полоски показывают опасность для здоровья.</p>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Журнал безопасности{% endblock %}
+{% block content %}
+<div class="title-row"><h1>Журнал безопасности</h1>{{ ui.action(url_for('admin.verify_audit'), 'Проверить целостность', 'btn') }}</div>
+<form class="filters" method="get">
+  <div class="field"><label for="severity">Важность</label><select id="severity" name="severity"><option value="">Любая</option>
+    {% for k, name in (('info', 'Обычная'), ('warning', 'Предупреждение'), ('critical', 'Критическая')) %}<option value="{{ k }}"{{ ' selected' if severity == k }}>{{ name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="action">Событие</label><select id="action" name="action"><option value="">Все</option>
+    {% for a in actions %}<option{{ ' selected' if a == action }}>{{ a }}</option>{% endfor %}</select></div>
+  <button class="btn btn-ghost">Показать</button>
+</form>
+{% if logs.items %}
+<div class="table-box"><table>
+  <thead><tr><th>Время</th><th>Событие</th><th>Подробности</th><th>Кто</th><th>Псевдоним IP</th><th>Звено цепочки</th></tr></thead>
+  <tbody>{% for e in logs.items %}<tr class="sev-{{ e.severity }}"><td>{{ e.created_at|dt('%d.%m.%Y %H:%M:%S') }}</td><td><code>{{ e.action }}</code></td><td>{{ e.details }}</td>
+    <td>{{ '#' ~ e.user_id if e.user_id else '—' }}</td><td><code>{{ e.ip_hash or '—' }}</code></td><td><code>{{ e.hash[:10] }}</code></td></tr>{% endfor %}</tbody>
+</table></div>
+{{ ui.pager(logs, 'admin.audit_log', severity=severity, action=action) }}
+{% else %}<p class="empty">Таких событий нет.</p>{% endif %}
+{% endblock %}

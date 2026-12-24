@@ -1,0 +1,62 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(f, hint='', wide=false) %}
+<div class="field{{ ' field-wide' if wide }}{{ ' has-error' if f.errors }}">
+  {% if f.type == 'BooleanField' %}
+  <label class="check">{{ f(**kwargs) }}<span>{{ f.label.text }}{% if hint %}<small>{{ hint }}</small>{% endif %}</span></label>
+  {% else %}
+  <label for="{{ f.id }}">{{ f.label.text }}</label>
+  {{ f(**kwargs) }}
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% endif %}
+  {% for e in f.errors %}<p class="error">{{ e }}</p>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro action(url, text, cls='btn', confirm='') %}
+<form method="post" action="{{ url }}" class="inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+  {{ csrf() }}<button class="{{ cls }}">{{ text }}</button>
+</form>
+{% endmacro %}
+
+{% macro status(order) %}<span class="status status-{{ order.status }}">{{ order.status_name }}</span>{% endmacro %}
+
+{% macro redacted(text='Адрес скрыт') %}<span class="redacted"><span class="sr">{{ text }}</span></span>{% endmacro %}
+
+{% macro hazard(level) %}
+<span class="hazard" title="Опасность: {{ level }} из 3"><span class="sr">Опасность {{ level }} из 3</span>
+{%- for i in range(3) %}<i class="{{ 'on' if i < level }}"></i>{% endfor %}</span>
+{% endmacro %}
+
+{% macro pager(page, endpoint) %}
+{% if page.pages > 1 %}
+<nav class="pager" aria-label="Страницы">
+  {% if page.has_prev %}<a href="{{ url_for(endpoint, page=page.prev_num, **kwargs) }}">Назад</a>{% endif %}
+  <span>Страница {{ page.page }} из {{ page.pages }}</span>
+  {% if page.has_next %}<a href="{{ url_for(endpoint, page=page.next_num, **kwargs) }}">Вперёд</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro address_block(revealed) %}
+<div class="revealed" data-autohide="60">
+  <p class="address">{{ revealed.address.street }}, д. {{ revealed.address.house }}{% if revealed.address.flat %}, помещение {{ revealed.address.flat }}{% endif %}</p>
+  <dl class="facts">
+    <dt>Как пройти</dt><dd>{{ revealed.address.details or 'Не указано' }}</dd>
+    <dt>Контакт</dt><dd>{{ revealed.contact or 'Не указан' }}</dd>
+    <dt>Комментарий</dt><dd>{{ revealed.comment or 'Нет' }}</dd>
+  </dl>
+  <p class="hint">Скроется через <b data-countdown>60</b> с.</p>
+</div>
+{% endmacro %}
+
+{% macro order_facts(order) %}
+<dl class="facts">
+  <dt>Вредители</dt><dd>{{ order.pest_names }}</dd>
+  <dt>Объект</dt><dd>{{ order.object_name }}, {{ order.area }} м²</dd>
+  <dt>Район</dt><dd>{{ order.district }}</dd>
+  <dt>Визит</dt><dd>{{ order.visit_date|day }}, {{ order.slot_name }}</dd>
+  <dt>Формат</dt><dd>{{ 'Незаметный: машина и форма без логотипа' if order.discreet else 'Обычный' }}</dd>
+  <dt>Стоимость</dt><dd>{{ 'Бесплатно, по гарантии' if order.warranty_source_id else order.price|rub }}</dd>
+</dl>
+{% endmacro %}
